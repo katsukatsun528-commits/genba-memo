@@ -47,7 +47,7 @@ input[type=text],input[type=date],textarea,select{padding:5px 10px}
 .acts{margin-top:10px;gap:6px}
 input,select,textarea{font-size:16px!important}
 </style></head><body data-bg="white">
-<header><div class="ver">v1.1 / 2026-12-23</div><div class="bar"><button id="back">‹ 一覧</button><h1>現場メモ</h1><button id="set">設定</button></div></header>
+<header><div class="ver">v1.2 / 2026-12-23</div><div class="bar"><button id="back">‹ 一覧</button><h1>現場メモ</h1><button id="set">設定</button></div></header>
 <main id="m"></main><button id="fab" class="pri">＋ 新規</button><div id="ov" hidden><div id="box"></div></div><div id="msg" hidden></div>
 <script>
 const $=s=>document.querySelector(s),m=$('#m');
@@ -77,7 +77,7 @@ function detail(x){nav(false);scrollTo(0,0);
  $('#pdf').onclick=()=>exp(async()=>out(name(x)+'.pdf',pdf(await pages(x,true))));
  $('#xl').onclick=()=>exp(async()=>out(name(x)+'.xlsx',await xlsx([x])))}
 function modal(html){$('#box').innerHTML=html+'<div class="acts"><button id="cl">閉じる</button></div>';$('#ov').hidden=false;$('#cl').onclick=()=>$('#ov').hidden=true}
-function confirm_(t,ok,f){modal(`<p>${h(t)}</p><button class="del" id="ok">${h(ok)}</button>`);$('#ok').onclick=()=>{$('#ov').hidden=true;f()}}
+function confirm_(t,ok,f){modal(`<p>${h(t)}</p><button class="del" id="cok">${h(ok)}</button>`);$('#cok').onclick=()=>{$('#ov').hidden=true;f()}}
 let addPhotos=null;
 function photoBox(d,max){const ph=()=>{$('#ph').innerHTML=d.photos.map((p,i)=>`<div><img src="${h(p)}" alt=""><button class="del" data-i="${i}">削除</button></div>`).join('');$('#ph').querySelectorAll('button').forEach(b=>b.onclick=()=>confirm_('この写真を削除しますか？','削除する',()=>{d.photos.splice(b.dataset.i,1);ph()}))};ph();
  d.add=async list=>{const fs=[...list].filter(f=>f.type.startsWith('image/'));if(!fs.length)return say('写真（画像ファイル）を入れてください');for(const f of fs){if(d.photos.length>=max){say('写真は'+max+'枚までです');break}try{d.photos.push(await shrink(f))}catch(er){say('読み込めない画像があります')}}ph()};
@@ -185,7 +185,7 @@ function settings(){nav(false);const o=(v,a)=>a.map(([k,t])=>`<option value="${k
  <div class="acts"><button id="ax">全件をExcelで保存</button><button id="bk">バックアップ保存</button></div><p>最後のバックアップ: ${h(S.last?jd(S.last):'まだありません')}</p><label>復元（バックアップのJSONを選ぶ）</label><input type="file" id="rs" accept=".json,application/json">`;
  $('#bg').onchange=e=>{S.bg=e.target.value;save()};$('#sz').onchange=e=>{S.size=+e.target.value;save()};
  $('#ax').onclick=()=>exp(async()=>out('現場メモ一覧_'+today().replace(/-/g,'')+'.xlsx',await xlsx(S.items)));
- $('#bk').onclick=()=>exp(async()=>{if(await out('現場メモバックアップ_'+today().replace(/-/g,'')+'.json',new Blob([JSON.stringify({app:'genba-memo',ver:'1.1',saved:new Date().toISOString(),items:S.items})],{type:'application/json'}))){S.last=today();save()}});
+ $('#bk').onclick=()=>exp(async()=>{if(await out('現場メモバックアップ_'+today().replace(/-/g,'')+'.json',new Blob([JSON.stringify({app:'genba-memo',ver:'1.2',saved:new Date().toISOString(),items:S.items})],{type:'application/json'}))){S.last=today();save()}});
  $('#rs').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());const ph=a=>Array.isArray(a)&&a.every(p=>String(p).startsWith('data:image/'));const ok=x=>typeof x.id==='string'&&typeof x.target==='string'&&typeof x.title==='string'&&typeof x.date==='string'&&ph(x.photos)&&(x.posts===undefined||Array.isArray(x.posts)&&x.posts.every(q=>typeof q.date==='string'&&ph(q.photos)));if(j.app!=='genba-memo'||!j.items.every(ok))throw 0;confirm_(j.items.length+'件を読み込み、今のデータを置き換えますか？','置き換える',()=>{S.items=j.items;save();list()})}catch(er){say('このファイルは読み込めません')}}}
 const hasFiles=e=>[...e.dataTransfer?.types||[]].includes('Files');
 addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
